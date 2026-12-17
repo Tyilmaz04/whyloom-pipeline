@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://whyloom.local/schemas/SHORT_SPEC_V1.schema.json",
+  "title": "Whyloom Native Short Specification V1",
+  "description": "Creative-to-deterministic execution contract. Normalized boxes use a top-left origin and values from 0 to 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec_version", "identity", "narrative", "output", "safe_areas", "audio", "scenes", "validation"],
+  "properties": {
+    "spec_version": {"const": "SHORT_SPEC_V1"},
+    "identity": {"$ref": "#/$defs/identity"},
+    "narrative": {"$ref": "#/$defs/narrative"},
+    "output": {"$ref": "#/$defs/output"},
+    "safe_areas": {"$ref": "#/$defs/safeAreas"},
+    "audio": {"$ref": "#/$defs/audio"},
+    "scenes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/scene"}},
+    "validation": {"$ref": "#/$defs/validation"}
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "nullablePath": {"type": ["string", "null"]},
+    "time": {"type": "number", "minimum": 0},
+    "normalizedPoint": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y"],
+      "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}}
+    },
+    "normalizedBox": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": {"type": "number", "minimum": 0, "maximum": 1},
+        "y": {"type": "number", "minimum": 0, "maximum": 1},
+        "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+      }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["project_id", "source_longform_project", "short_id", "concept", "hypothesis", "target_platforms", "target_duration_sec", "source_type"],
+      "properties": {
+        "project_id": {"$ref": "#/$defs/nonEmptyString"},
+        "source_longform_project": {"type": ["string", "null"]},
+        "short_id": {"$ref": "#/$defs/nonEmptyString"},
+        "concept": {"$ref": "#/$defs/nonEmptyString"},
+        "hypothesis": {"$ref": "#/$defs/nonEmptyString"},
+        "target_platforms": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["YOUTUBE_SHORTS", "TIKTOK", "INSTAGRAM_REELS"]}},
+        "target_duration_sec": {"type": "number", "exclusiveMinimum": 0, "maximum": 180},
+        "source_type": {"enum": ["NATIVE", "REPURPOSED", "HYBRID"]}
+      }
+    },
+    "narrative": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hook", "open_loop", "escalation", "payoff", "optional_longform_bridge", "narration_script"],
+      "properties": {
+        "hook": {"$ref": "#/$defs/nonEmptyString"},
+        "open_loop": {"$ref": "#/$defs/nonEmptyString"},
+        "escalation": {"$ref": "#/$defs/nonEmptyString"},
+        "payoff": {"type": ["string", "null"]},
+        "optional_longform_bridge": {"type": ["string", "null"]},
+        "narration_script": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "output": {
+      "type": "object", "additionalProperties": false, "required": ["width", "height", "fps", "pixel_aspect_ratio", "timeline_tolerance_sec"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 1, "default": 1080},
+        "height": {"type": "integer", "minimum": 1, "default": 1920},
+        "fps": {"enum": [24, 25, 30, 50, 60], "default": 30},
+        "pixel_aspect_ratio": {"const": "1:1"},
+        "timeline_tolerance_sec": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.034}
+      }
+    },
+    "riskRegion": {
+      "type": "object", "additionalProperties": false, "required": ["id", "box", "severity", "applies_to"],
+      "properties": {
+        "id": {"$ref": "#/$defs/nonEmptyString"},
+        "box": {"$ref": "#/$defs/normalizedBox"},
+        "severity": {"enum": ["WARNING", "SEVERE"]},
+        "applies_to": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["CAPTION", "PRIMARY_SUBJECT", "OVERLAY"]}},
+        "notes": {"type": "string"}
+      }
+    },
+    "safeAreas": {
+      "type": "object", "additionalProperties": false,
+      "required": ["coordinate_system", "caption_safe_box", "subject_safe_box", "forbidden_regions", "profile_notes"],
+      "properties": {
+        "coordinate_system": {"const": "NORMALIZED_TOP_LEFT"},
+        "caption_safe_box": {"$ref": "#/$defs/normalizedBox"},
+        "subject_safe_box": {"$ref": "#/$defs/normalizedBox"},
+        "forbidden_regions": {"type": "array", "items": {"$ref": "#/$defs/riskRegion"}},
+        "profile_notes": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "narration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "exact_audio_file", "source_range", "voice", "generation_status"],
+      "properties": {
+        "mode": {"enum": ["EXISTING_LONGFORM_SEGMENT", "NEW_AIDEN_C", "EXACT_AUDIO_FILE", "NONE"]},
+        "exact_audio_file": {"$ref": "#/$defs/nullablePath"},
+        "source_range": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/range"}]},
+        "voice": {"type": ["string", "null"]},
+        "generation_status": {"enum": ["EXISTS", "PLANNED", "NOT_REQUIRED"]}
+      }
+    },
+    "music": {
+      "type": "object", "additionalProperties": false, "required": ["enabled", "exact_file", "gain_db", "duck_under_narration"],
+      "properties": {
+        "enabled": {"type": "boolean", "default": false},
+        "exact_file": {"$ref": "#/$defs/nullablePath"},
+        "gain_db": {"type": "number", "maximum": 0},
+        "duck_under_narration": {"type": "boolean"}
+      }
+    },
+    "mixing": {
+      "type": "object", "additionalProperties": false,
+      "required": ["narration_dominant", "integrated_lufs", "true_peak_dbtp", "limiter", "clipping_validation"],
+      "properties": {
+        "narration_dominant": {"const": true},
+        "integrated_lufs": {"type": "number", "minimum": -24, "maximum": -10},
+        "true_peak_dbtp": {"type": "number", "minimum": -6, "maximum": -0.1},
+        "limiter": {"type": "boolean"},
+        "clipping_validation": {"type": "boolean"}
+      }
+    },
+    "audio": {
+      "type": "object", "additionalProperties": false, "required": ["narration", "music", "mixing"],
+      "properties": {"narration": {"$ref": "#/$defs/narration"}, "music": {"$ref": "#/$defs/music"}, "mixing": {"$ref": "#/$defs/mixing"}}
+    },
+    "range": {
+      "type": "object", "additionalProperties": false, "required": ["start_sec", "end_sec"],
+      "properties": {"start_sec": {"$ref": "#/$defs/time"}, "end_sec": {"$ref": "#/$defs/time"}}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "asset_path", "mp4_range", "generation_brief"],
+      "properties": {
+        "type": {"enum": ["existing_longform_mp4", "original_image", "existing_motion", "new_image", "generated_motion", "graphic/text", "composite"]},
+        "asset_path": {"$ref": "#/$defs/nullablePath"},
+        "mp4_range": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/range"}]},
+        "generation_brief": {"type": ["string", "null"]},
+        "component_assets": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "crop": {
+      "type": "object", "additionalProperties": false, "required": ["mode", "coordinates", "focal_point", "subject_position"],
+      "properties": {
+        "mode": {"enum": ["NONE", "CUSTOM_NORMALIZED", "FIT_BLUR_BACKGROUND", "COMPOSITE_VERTICAL"]},
+        "coordinates": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/normalizedBox"}]},
+        "focal_point": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/normalizedPoint"}]},
+        "subject_position": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/normalizedBox"}]}
+      }
+    },
+    "motion": {
+      "type": "object", "additionalProperties": false, "required": ["type", "start_sec", "end_sec", "parameters", "justification"],
+      "properties": {
+        "type": {"enum": ["CUT", "STATIC", "REFRAME", "PUSH_IN", "PULL_OUT", "PAN", "FREEZE", "HIGHLIGHT", "ARROW", "CIRCLE", "TEXT_CARD", "MOTION_ASSET", "GENERATED_MOTION"]},
+        "start_sec": {"$ref": "#/$defs/time"}, "end_sec": {"$ref": "#/$defs/time"},
+        "parameters": {"type": "object"},
+        "justification": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "captionStyle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["base_text_color", "emphasis_color", "outline_color", "outline_px", "font_size_px", "position_box", "max_lines", "safe_area_required"],
+      "properties": {
+        "base_text_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "emphasis_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "outline_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "outline_px": {"type": "number", "minimum": 0, "maximum": 30},
+        "font_size_px": {"type": "integer", "minimum": 20, "maximum": 300},
+        "position_box": {"$ref": "#/$defs/normalizedBox"},
+        "max_lines": {"type": "integer", "minimum": 1, "maximum": 4},
+        "safe_area_required": {"type": "boolean"}
+      }
+    },
+    "captionPhrase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "text", "start_sec", "end_sec", "emphasized_words", "emphasis_animation", "style"],
+      "properties": {
+        "id": {"$ref": "#/$defs/nonEmptyString"}, "text": {"$ref": "#/$defs/nonEmptyString"},
+        "start_sec": {"$ref": "#/$defs/time"}, "end_sec": {"$ref": "#/$defs/time"},
+        "emphasized_words": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "emphasis_animation": {"enum": ["POP", "SCALE", "COLOR_CHANGE", "NONE"]},
+        "style": {"$ref": "#/$defs/captionStyle"}
+      }
+    },
+    "sfxLog": {
+      "type": "object", "additionalProperties": false, "required": ["candidate_file", "decision", "rejection_reason"],
+      "properties": {
+        "candidate_file": {"type": "string"},
+        "decision": {"enum": ["SELECTED", "REJECTED"]},
+        "rejection_reason": {"type": ["string", "null"]}
+      }
+    },
+    "sfxCue": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision", "purpose", "preferred_category", "library", "exact_file", "timing_sec", "gain_db", "trim", "fade", "selection_log"],
+      "properties": {
+        "decision": {"enum": ["SILENCE", "CANDIDATE", "SELECTED", "REJECTED"]},
+        "purpose": {"enum": ["HOOK_IMPACT", "REVEAL", "TENSION", "DANGER", "PAYOFF", "TRANSITION", "WHOOSH", "POP_UI", "COMEDIC_BEAT", "ERROR_CONTRADICTION", "AMBIENCE", "HIT", "RISER", "DROP"]},
+        "preferred_category": {"enum": ["HOOK_IMPACT_HIT", "REVEAL_HIT", "TENSION_DANGER", "PAYOFF", "WHOOSH_TRANSITION", "POP_UI", "COMEDIC_BEAT", "ERROR_CONTRADICTION", "AMBIENCE", "OBJECT_MECHANISM", "RISER", "DROP", "HIT"]},
+        "library": {"enum": ["SOUND_EFFECTS_ULTIMATE", "LEARN_BY_LEO", "OTHER_APPROVED"]},
+        "exact_file": {"$ref": "#/$defs/nullablePath"},
+        "timing_sec": {"$ref": "#/$defs/time"},
+        "gain_db": {"type": "number", "minimum": -60, "maximum": 6},
+        "trim": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/range"}]},
+        "fade": {
+          "type": "object", "additionalProperties": false, "required": ["in_sec", "out_sec"],
+          "properties": {"in_sec": {"type": "number", "minimum": 0}, "out_sec": {"type": "number", "minimum": 0}}
+        },
+        "selection_log": {"type": "array", "items": {"$ref": "#/$defs/sfxLog"}}
+      }
+    },
+    "overlay": {
+      "type": "object", "additionalProperties": false, "required": ["type", "box", "content", "start_sec", "end_sec", "purpose"],
+      "properties": {
+        "type": {"enum": ["TEXT", "ARROW", "CIRCLE", "HIGHLIGHT", "IMAGE"]},
+        "box": {"$ref": "#/$defs/normalizedBox"}, "content": {"type": ["string", "null"]},
+        "start_sec": {"$ref": "#/$defs/time"}, "end_sec": {"$ref": "#/$defs/time"},
+        "purpose": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "scene": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "start_sec", "end_sec", "narration_text", "narrative_purpose", "source", "crop", "visual_change", "motion", "captions", "sfx", "overlays", "transition"],
+      "properties": {
+        "id": {"$ref": "#/$defs/nonEmptyString"}, "start_sec": {"$ref": "#/$defs/time"}, "end_sec": {"$ref": "#/$defs/time"},
+        "narration_text": {"type": "string"},
+        "narrative_purpose": {"enum": ["HOOK", "CONTEXT", "QUESTION", "CONTRADICTION", "ESCALATION", "EVIDENCE", "EXPLANATION", "DANGER", "REVEAL", "PAYOFF", "BRIDGE"]},
+        "source": {"$ref": "#/$defs/source"}, "crop": {"$ref": "#/$defs/crop"},
+        "visual_change": {"enum": ["CUT", "STATIC", "REFRAME", "PUSH_IN", "PULL_OUT", "PAN", "FREEZE", "HIGHLIGHT", "ARROW", "CIRCLE", "TEXT_CARD", "MOTION_ASSET", "GENERATED_MOTION"]},
+        "motion": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/motion"}]},
+        "captions": {"type": "array", "items": {"$ref": "#/$defs/captionPhrase"}},
+        "sfx": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sfxCue"}]},
+        "overlays": {"type": "array", "items": {"$ref": "#/$defs/overlay"}},
+        "transition": {"enum": ["HARD_CUT", "NONE", "CROSSFADE", "DIP_TO_COLOR", "MATCH_CUT"]}
+      }
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workspace_root", "asset_policy", "warning_thresholds"],
+      "properties": {
+        "workspace_root": {"type": "string"},
+        "asset_policy": {"enum": ["EXISTING_ONLY", "ALLOW_PLANNED_GENERATION"]},
+        "warning_thresholds": {
+          "type": "object", "additionalProperties": false,
+          "required": ["first_visual_max_delay_sec", "identical_composition_run", "sfx_per_10_sec", "motion_scene_ratio", "caption_chars_per_sec", "hook_context_word_count"],
+          "properties": {
+            "first_visual_max_delay_sec": {"type": "number", "minimum": 0},
+            "identical_composition_run": {"type": "integer", "minimum": 2},
+            "sfx_per_10_sec": {"type": "number", "minimum": 0},
+            "motion_scene_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+            "caption_chars_per_sec": {"type": "number", "minimum": 1},
+            "hook_context_word_count": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    }
+  }
+}
