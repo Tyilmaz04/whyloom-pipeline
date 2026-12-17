@@ -1,0 +1,71 @@
+{
+  "spec_version": "SHORT_SPEC_V1",
+  "identity": {
+    "project_id": "DEMO_ONLY",
+    "source_longform_project": null,
+    "short_id": "DUMMY_VALIDATION_001",
+    "concept": "A fictional two-step demonstration of the specification contract.",
+    "hypothesis": "A fully explicit specification can pass validation without producing media.",
+    "target_platforms": ["YOUTUBE_SHORTS", "TIKTOK"],
+    "target_duration_sec": 6.0,
+    "source_type": "NATIVE"
+  },
+  "narrative": {
+    "hook": "Can a Short be specified before anything is rendered?",
+    "open_loop": "The validator must prove every deterministic choice is present.",
+    "escalation": "The second scene resolves the test without creating media.",
+    "payoff": "Yes: the contract passes before rendering begins.",
+    "optional_longform_bridge": null,
+    "narration_script": "Can a Short be specified first? Yes. The contract passes before rendering begins."
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "pixel_aspect_ratio": "1:1",
+    "timeline_tolerance_sec": 0.034
+  },
+  "safe_areas": {
+    "coordinate_system": "NORMALIZED_TOP_LEFT",
+    "caption_safe_box": {"x": 0.08, "y": 0.12, "width": 0.72, "height": 0.68},
+    "subject_safe_box": {"x": 0.06, "y": 0.08, "width": 0.72, "height": 0.76},
+    "forbidden_regions": [
+      {"id": "TOP_UI_RISK", "box": {"x": 0.0, "y": 0.0, "width": 1.0, "height": 0.08}, "severity": "WARNING", "applies_to": ["CAPTION", "PRIMARY_SUBJECT", "OVERLAY"], "notes": "Conservative configurable top risk; verify against current platform UI before production."},
+      {"id": "BOTTOM_UI_RISK", "box": {"x": 0.0, "y": 0.82, "width": 1.0, "height": 0.18}, "severity": "SEVERE", "applies_to": ["CAPTION", "PRIMARY_SUBJECT", "OVERLAY"], "notes": "Caption/channel controls vary by platform."},
+      {"id": "RIGHT_INTERACTION_UI_RISK", "box": {"x": 0.82, "y": 0.28, "width": 0.18, "height": 0.54}, "severity": "SEVERE", "applies_to": ["CAPTION", "PRIMARY_SUBJECT", "OVERLAY"], "notes": "Like/comment/share controls commonly occupy this edge."}
+    ],
+    "profile_notes": "Starting profile, not a platform guarantee. All boxes are normalized, top-left origin; update profiles when platform UI changes."
+  },
+  "audio": {
+    "narration": {"mode": "NEW_AIDEN_C", "exact_audio_file": null, "source_range": null, "voice": "Aiden-C", "generation_status": "PLANNED"},
+    "music": {"enabled": false, "exact_file": null, "gain_db": -30, "duck_under_narration": true},
+    "mixing": {"narration_dominant": true, "integrated_lufs": -16.0, "true_peak_dbtp": -1.5, "limiter": true, "clipping_validation": true}
+  },
+  "scenes": [
+    {
+      "id": "D001", "start_sec": 0.0, "end_sec": 3.0,
+      "narration_text": "Can a Short be specified first?", "narrative_purpose": "HOOK",
+      "source": {"type": "graphic/text", "asset_path": null, "mp4_range": null, "generation_brief": "Plain dummy validation card; never render as production media.", "component_assets": []},
+      "crop": {"mode": "NONE", "coordinates": null, "focal_point": {"x": 0.42, "y": 0.38}, "subject_position": {"x": 0.18, "y": 0.22, "width": 0.48, "height": 0.30}},
+      "visual_change": "TEXT_CARD", "motion": null,
+      "captions": [{"id": "D001_C1", "text": "SPECIFY IT FIRST", "start_sec": 0.0, "end_sec": 2.7, "emphasized_words": ["FIRST"], "emphasis_animation": "COLOR_CHANGE", "style": {"base_text_color": "#FFFFFF", "emphasis_color": "#FFD400", "outline_color": "#000000", "outline_px": 8, "font_size_px": 92, "position_box": {"x": 0.12, "y": 0.58, "width": 0.60, "height": 0.12}, "max_lines": 2, "safe_area_required": true}}],
+      "sfx": {"decision": "SILENCE", "purpose": "HOOK_IMPACT", "preferred_category": "HOOK_IMPACT_HIT", "library": "SOUND_EFFECTS_ULTIMATE", "exact_file": null, "timing_sec": 0.0, "gain_db": -20, "trim": null, "fade": {"in_sec": 0.0, "out_sec": 0.0}, "selection_log": []},
+      "overlays": [], "transition": "HARD_CUT"
+    },
+    {
+      "id": "D002", "start_sec": 3.0, "end_sec": 6.0,
+      "narration_text": "Yes. The contract passes before rendering begins.", "narrative_purpose": "PAYOFF",
+      "source": {"type": "graphic/text", "asset_path": null, "mp4_range": null, "generation_brief": "Dummy payoff card; never render as production media.", "component_assets": []},
+      "crop": {"mode": "NONE", "coordinates": null, "focal_point": {"x": 0.40, "y": 0.40}, "subject_position": {"x": 0.18, "y": 0.22, "width": 0.48, "height": 0.30}},
+      "visual_change": "CUT", "motion": null,
+      "captions": [{"id": "D002_C1", "text": "VALIDATE BEFORE RENDER", "start_sec": 3.1, "end_sec": 5.8, "emphasized_words": ["VALIDATE"], "emphasis_animation": "NONE", "style": {"base_text_color": "#FFFFFF", "emphasis_color": "#FFD400", "outline_color": "#000000", "outline_px": 8, "font_size_px": 86, "position_box": {"x": 0.10, "y": 0.58, "width": 0.64, "height": 0.12}, "max_lines": 2, "safe_area_required": true}}],
+      "sfx": {"decision": "SILENCE", "purpose": "PAYOFF", "preferred_category": "PAYOFF", "library": "SOUND_EFFECTS_ULTIMATE", "exact_file": null, "timing_sec": 5.2, "gain_db": -20, "trim": null, "fade": {"in_sec": 0.0, "out_sec": 0.0}, "selection_log": []},
+      "overlays": [], "transition": "NONE"
+    }
+  ],
+  "validation": {
+    "workspace_root": ".",
+    "asset_policy": "ALLOW_PLANNED_GENERATION",
+    "warning_thresholds": {"first_visual_max_delay_sec": 0.25, "identical_composition_run": 4, "sfx_per_10_sec": 3.0, "motion_scene_ratio": 0.65, "caption_chars_per_sec": 22.0, "hook_context_word_count": 25}
+  }
+}
